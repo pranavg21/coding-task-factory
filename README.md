@@ -17,7 +17,8 @@ A reusable, CLI-driven **Coding Task Factory** that ingests any software reposit
 | Blind solve: an agent with only `instruction.md` must pass the tests, or the failure must be judged the agent's; sets difficulty | Built, tested | `factory/verifier/blind_solve.py` |
 | Record/replay of every model call (replayed runs write byte-identical packages) | Built, tested | `factory/agents/llm.py`, `tests/test_generate.py` |
 | Audit report built only from output folders | Built | `report/index.html` |
-| Docker execution | Command built; **untested** (no Docker where this was developed). Local execution is the tested path | `factory/verifier/proof_runner.py` |
+| Harbor v0.25 packaging, run in Docker: oracle 1, no-op 0, cheating agent 0 (3 attempts each) | Built and proven on all 3 gold tasks; `harbor lint --select ALL` clean | `harbor_tasks/`, `docs/HARBOR.md` |
+| Factory's own Docker executor (`proof_runner.docker_executor`) | Command built; untested. Local execution and Harbor are the tested paths | `factory/verifier/proof_runner.py` |
 
 Gold tasks (hand-built references, not counted as factory output):
 
@@ -26,6 +27,19 @@ Gold tasks (hand-built references, not counted as factory output):
 | click: `click.Duration` parameter type | 18 | 2,628 | passed, 0 flaky | 7/8 (survivor is behaviour-neutral: click falls back to the same metavar) |
 | zod: `.unique()` on array schemas | 10 | 5,545 | passed, 0 flaky | 2/3 (survivor shows a real gap: no test for arrays containing `undefined`) |
 | jsoncpp: `Json::Value::flatten()` | 6 | 133 | passed, 0 flaky | 6/6 |
+
+
+## Harbor v0.25 tasks
+
+Every accepted task is also packaged as a Harbor v0.25 task:
+pinned Dockerfile, `solution/solve.sh`, a separate-container verifier writing `reward.json`, `harbor lint --select ALL`
+clean. On the three gold tasks, the oracle agent scores 1 and the no-op agent 0 on 3 of 3 attempts each, and a
+cheating agent that fakes test results scores 0. Details: [docs/HARBOR.md](docs/HARBOR.md).
+
+```bash
+harbor run -p harbor_tasks/click-duration-param-type -a oracle   # reward 1
+harbor run -p harbor_tasks/click-duration-param-type -a nop      # reward 0, every PASS_TO_PASS still passes
+```
 
 ## Generating tasks (Gemini via Google AI Studio)
 
@@ -109,15 +123,6 @@ Develop against three diverse stacks right away so zero logic is hardcoded befor
 1. **Python Web Shop / API:** FastAPI or Flask e-commerce / CRUD backend with `pytest` (mirrors Innodata's voucher/discount example).
 2. **TypeScript / Express API:** Node.js + TypeScript REST service with `Vitest` or `Jest`.
 3. **Python CLI / Library:** Pure Python data/utility package with strong unit test layout (plus 1 unseen **held-out** public repo reserved for Dec 2–3 generality testing).
-
-## 4-Person Team Split
-
-| Owner | Modules Owned |
-| :--- | :--- |
-| **Person A (Env & Checks)** | `factory/sandbox/`, `factory/adapters/` (`python_pytest`, `js_vitest_jest`), `factory/verifier/proof_runner.py` |
-| **Person B (Generation)** | `factory/agents/contracts.py`, Variety Planner, Spec Writer, Agent A (Coder), Agent B (Blind Test Writer), revision loop |
-| **Person C (Test Strength & Guards)** | `factory/verifier/diff_mutator.py`, Adversary patches, Blind Solver, `factory/sandbox/patch_guard.py`, safety filter |
-| **Person D (Evidence & Story)** | `factory/verifier/variety_scorer.py`, `factory/adapters/swebench_packager.py`, `factory/reporting/html_report.py`, docs, PPT, demo |
 
 ## Locked Output Package Schema
 

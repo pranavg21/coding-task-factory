@@ -1,0 +1,65 @@
+{
+ "harbor_version": "0.25.0",
+ "runs": [
+  {
+   "agent": "nop",
+   "trial": "jsoncpp-value-flatten__3QLW83u",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 6,
+   "pass_to_pass_passed": 133,
+   "pass_to_pass_total": 133,
+   "exception": null
+  },
+  {
+   "agent": "nop",
+   "trial": "jsoncpp-value-flatten__EzqMEjE",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 6,
+   "pass_to_pass_passed": 133,
+   "pass_to_pass_total": 133,
+   "exception": null
+  },
+  {
+   "agent": "nop",
+   "trial": "jsoncpp-value-flatten__noaJjiv",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 6,
+   "pass_to_pass_passed": 133,
+   "pass_to_pass_total": 133,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "jsoncpp-value-flatten__hwj4MEh",
+   "reward": 1,
+   "fail_to_pass_passed": 6,
+   "fail_to_pass_total": 6,
+   "pass_to_pass_passed": 133,
+   "pass_to_pass_total": 133,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "jsoncpp-value-flatten__pfgkz23",
+   "reward": 1,
+   "fail_to_pass_passed": 6,
+   "fail_to_pass_total": 6,
+   "pass_to_pass_passed": 133,
+   "pass_to_pass_total": 133,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "jsoncpp-value-flatten__sKT4LRg",
+   "reward": 1,
+   "fail_to_pass_passed": 6,
+   "fail_to_pass_total": 6,
+   "pass_to_pass_passed": 133,
+   "pass_to_pass_total": 133,
+   "exception": null
+  }
+ ]
+}

@@ -9,6 +9,7 @@
     7. Revise          after a failed proof, a judge decides whether code, tests or spec is wrong (max 2 rounds)
     8. Strength        mutants of the reference patch must fail the new tests (reported, not hidden)
     9. Blind solve     an agent with only instruction.md must solve it, or the failure must be the agent's
+   10. Harbor          every accepted task is also written as a Harbor v0.25 task in <out>/<repo>/harbor/
 
 Every candidate ends in funnel.json as accepted or rejected with the stage and reason.
 """
@@ -23,6 +24,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from factory.adapters.harbor_packager import export_package
 from factory.agents import roles
 from factory.agents.llm import LLM
 from factory.agents.loop import AgentFailedError
@@ -187,6 +189,7 @@ def generate(ctx: RepoContext, n: int, seed: int, llm: LLM, out_dir: Path, max_r
             (outcome.task_dir / "evidence" / "strength.json").write_text(
                 json.dumps({"total": report.total, "caught": report.caught, "survivors": report.survivors}, indent=1)
                 + "\n", encoding="utf-8", newline="\n")
+            export_package(outcome.task_dir, out / "harbor")
             accepted_specs.append(spec)
             accepted_files.append(extract_diff_files(patch))
             record(FunnelEvent(**event, final_stage="accepted", status="accepted",

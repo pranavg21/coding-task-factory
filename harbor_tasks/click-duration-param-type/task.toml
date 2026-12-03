@@ -1,0 +1,51 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "playmakers/click-duration-param-type"
+version = "1.0.0"
+description = "Add a Duration parameter type"
+authors = []
+keywords = [
+    "pallets-click",
+    "python",
+    "new_feature",
+    "new_endpoint_or_command",
+]
+
+[metadata]
+repo_source = "https://github.com/pallets/click"
+pinned_version = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+language = "python"
+test_framework = "pytest"
+task_type = "new_feature"
+change_pattern = "new_endpoint_or_command"
+scope = "multi_file"
+difficulty = "medium"
+fail_to_pass_count = 18
+pass_to_pass_count = 2628
+created_at = "2026-11-24T08:09:49.570352+00:00"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[verifier.env]
+
+[[verifier.collect]]
+command = "cd /app && git add -A && git diff --cached --binary HEAD > /logs/artifacts/agent.diff; git reset -q"
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 1800.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 2400.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

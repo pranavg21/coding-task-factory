@@ -23,3 +23,21 @@ jobs:
           factory prove --help
           factory generate --help
           python -c "from factory.schemas import ProofMatrix; print('Schemas OK')"
+
+  harbor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the factory, and Harbor 0.25.0 in its own venv
+        run: |
+          pip install -e . -c constraints.txt
+          python -m venv /tmp/harbor && /tmp/harbor/bin/pip install harbor==0.25.0
+      - name: Committed Harbor tasks are exactly what the exporter produces
+        run: |
+          python scripts/export_harbor.py samples/gold/* --out /tmp/harbor_tasks
+          diff -r --exclude=evidence /tmp/harbor_tasks harbor_tasks
+      - name: Harbor lint, every rule
+        run: /tmp/harbor/bin/harbor lint --select ALL harbor_tasks/*

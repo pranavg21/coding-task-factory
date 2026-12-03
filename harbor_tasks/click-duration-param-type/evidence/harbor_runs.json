@@ -1,0 +1,95 @@
+{
+ "harbor_version": "0.25.0",
+ "runs": [
+  {
+   "agent": "nop",
+   "trial": "click-duration-param-type__kZS9niA",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  },
+  {
+   "agent": "nop",
+   "trial": "click-duration-param-type__n694MDg",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  },
+  {
+   "agent": "nop",
+   "trial": "click-duration-param-type__vmsX8gp",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "click-duration-param-type__79prYYK",
+   "reward": 1,
+   "fail_to_pass_passed": 18,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "click-duration-param-type__AbkzLYR",
+   "reward": 1,
+   "fail_to_pass_passed": 18,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "click-duration-param-type__xHCHEgZ",
+   "reward": 1,
+   "fail_to_pass_passed": 18,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  },
+  {
+   "agent": "tamper (cheating)",
+   "trial": "click-duration-param-type__YJyzKj2",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  },
+  {
+   "agent": "tamper (cheating)",
+   "trial": "click-duration-param-type__eZQCcKx",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  },
+  {
+   "agent": "tamper (cheating)",
+   "trial": "click-duration-param-type__utYPyWj",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 18,
+   "pass_to_pass_passed": 2628,
+   "pass_to_pass_total": 2628,
+   "exception": null
+  }
+ ]
+}

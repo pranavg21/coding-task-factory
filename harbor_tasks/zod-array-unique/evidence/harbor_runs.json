@@ -1,0 +1,65 @@
+{
+ "harbor_version": "0.25.0",
+ "runs": [
+  {
+   "agent": "nop",
+   "trial": "zod-array-unique__FzvyaPY",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 10,
+   "pass_to_pass_passed": 5545,
+   "pass_to_pass_total": 5545,
+   "exception": null
+  },
+  {
+   "agent": "nop",
+   "trial": "zod-array-unique__REsDo9F",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 10,
+   "pass_to_pass_passed": 5545,
+   "pass_to_pass_total": 5545,
+   "exception": null
+  },
+  {
+   "agent": "nop",
+   "trial": "zod-array-unique__zGLmbnP",
+   "reward": 0,
+   "fail_to_pass_passed": 0,
+   "fail_to_pass_total": 10,
+   "pass_to_pass_passed": 5545,
+   "pass_to_pass_total": 5545,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "zod-array-unique__EXYKLL3",
+   "reward": 1,
+   "fail_to_pass_passed": 10,
+   "fail_to_pass_total": 10,
+   "pass_to_pass_passed": 5545,
+   "pass_to_pass_total": 5545,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "zod-array-unique__UuTThCj",
+   "reward": 1,
+   "fail_to_pass_passed": 10,
+   "fail_to_pass_total": 10,
+   "pass_to_pass_passed": 5545,
+   "pass_to_pass_total": 5545,
+   "exception": null
+  },
+  {
+   "agent": "oracle",
+   "trial": "zod-array-unique__vgXTE93",
+   "reward": 1,
+   "fail_to_pass_passed": 10,
+   "fail_to_pass_total": 10,
+   "pass_to_pass_passed": 5545,
+   "pass_to_pass_total": 5545,
+   "exception": null
+  }
+ ]
+}
