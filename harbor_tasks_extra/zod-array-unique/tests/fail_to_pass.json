@@ -1,0 +1,12 @@
+[
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::accepts arrays without repeated elements",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::chains with other array checks and keeps the inferred type",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::compares like a Set: NaN equals NaN, objects by reference",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::rejects the first repeated element with a custom issue at its index",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::src/v4/classic/tests/array-unique.test.ts accepts arrays without repeated elements",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::src/v4/classic/tests/array-unique.test.ts chains with other array checks and keeps the inferred type",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::src/v4/classic/tests/array-unique.test.ts compares like a Set: NaN equals NaN, objects by reference",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::src/v4/classic/tests/array-unique.test.ts rejects the first repeated element with a custom issue at its index",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::src/v4/classic/tests/array-unique.test.ts uses a custom message when given",
+ "packages/zod/src/v4/classic/tests/array-unique.test.ts::uses a custom message when given"
+]

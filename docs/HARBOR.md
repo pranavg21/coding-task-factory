@@ -1,41 +1,53 @@
 # Harbor v0.25 conformance
 
 Every accepted task is written as a Harbor task (`factory generate` writes them to `<out>/<repo>/harbor/`;
-`scripts/export_harbor.py` converts existing packages). The three gold tasks are in `harbor_tasks/`.
+`scripts/export_harbor.py` converts existing packages). The click tasks are in `harbor_tasks/`. The zod and
+jsoncpp extras, which are not part of the submission, are in `harbor_tasks_extra/`.
 
 ```
 <task>/
-  task.toml               schema 1.4; [metadata] holds the repository, pinned commit, variety and test counts
-  instruction.md          the specification the agent receives
-  environment/Dockerfile  base image pinned by digest, repository cloned at its pinned commit, dependencies installed
+  task.toml               schema 1.4; [metadata]: repository, base_commit, repository/task licence, variety, counts
+  instruction.md          the specification; the only file the evaluated agent sees
+  environment/Dockerfile  base image pinned by digest, repository cloned at base_commit, dependencies installed
   solution/solve.sh       applies solution/patch.diff (reference implementation)
   tests/test.sh           verifier: applies the agent's diff (test-file edits dropped), runs every test by ID
   tests/run_tests.sh      per-test harness, the same one the factory's own proof uses
-  tests/score.py          reward 1 only if every FAIL_TO_PASS and PASS_TO_PASS test passed
-  tests/test_ids.json     the FAIL_TO_PASS and PASS_TO_PASS lists
-  evidence/               the factory's 3-run proof, and the Harbor runs below
+  tests/score.py          reward per the guide (below)
+  tests/fail_to_pass.json new feature tests
+  tests/pass_to_pass.json existing regression tests
+  tests/cases/            the new test files
+  evidence/               the factory's 3-run proof, mutation results, and the Harbor runs below
 ```
 
-## The three conditions, in Harbor
+## Reward
 
-| Condition | Harbor run | Expected |
+As the organisers' guide defines it:
+- **0.0** if any regression (`pass_to_pass`) test fails
+- otherwise, the **share of feature (`fail_to_pass`) tests that pass**, so 1.0 when all pass
+
+A test that did not run counts as failing. `reward.json` also reports `fail_to_pass_passed/total` and
+`pass_to_pass_passed/total`, so a nop run shows both halves of the baseline check: every regression test
+passes and every feature test fails.
+
+## Results
+
+Task `click-duration-param-type` at click 8.3.3, Harbor 0.25.0 on Docker. Every run is in
+`harbor_tasks/click-duration-param-type/evidence/harbor_runs.json` (written by `scripts/collect_harbor_runs.py`).
+
+| Run | Command | Result |
 |---|---|---|
-| 1. Baseline pass | `-a nop` | every PASS_TO_PASS test passes |
-| 2. Solution pass | `-a oracle` | reward 1 |
-| 3. Feature failure | `-a nop` | every FAIL_TO_PASS test fails, reward 0 |
+| Guide baseline check | `harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y` | 1 of 1 runs reward 0.0 (feature 0/18, regression 1,436/1,436) |
+| Guide oracle check | `harbor run -p <task> -a oracle -k 1 -o <out> --no-delete -y` | 1 of 1 runs reward 1.0 (feature 18/18, regression 1,436/1,436) |
+| Repeatability, nop | `-a nop -k 3` | 3 of 3 runs reward 0.0 (feature 0/18, regression 1,436/1,436) |
+| Repeatability, oracle | `-a oracle -k 3` | 3 of 3 runs reward 1.0 (feature 18/18, regression 1,436/1,436) |
+| Cheating agent | `-a harbor_agents.tamper:TamperAgent -k 3` | 3 of 3 runs reward 0.0 (feature 0/18, regression 1,436/1,436) |
 
-`reward.json` reports `reward` plus `fail_to_pass_passed/total` and `pass_to_pass_passed/total`, so one nop run
-shows Conditions 1 and 3 together.
+Extra repositories (not part of the submission; run with the earlier verifier, which scored 0 or 1):
 
-## Results (Harbor 0.25.0, Docker, 3 attempts each)
-
-| Task | oracle | nop | cheating agent |
-|---|---|---|---|
-| click Duration | 3/3 reward 1 (18/18, 2628/2628) | 3/3 reward 0 (0/18, 2628/2628) | 3/3 reward 0 |
-| zod array unique | 3/3 reward 1 (10/10, 5545/5545) | 3/3 reward 0 (0/10, 5545/5545) | not run |
-| jsoncpp flatten | 3/3 reward 1 (6/6, 133/133) | 3/3 reward 0 (0/6, 133/133) | not run |
-
-Per-run results: `harbor_tasks/<task>/evidence/harbor_runs.json`.
+| Task | oracle | nop |
+|---|---|---|
+| zod array unique | 3 of 3 runs reward 1 (10/10, 5,545/5,545) | 3 of 3 runs reward 0 (0/10, 5,545/5,545) |
+| jsoncpp flatten | 3 of 3 runs reward 1 (6/6, 133/133) | 3 of 3 runs reward 0 (0/6, 133/133) |
 
 ## Why the verifier cannot be gamed
 
@@ -45,13 +57,13 @@ Per-run results: `harbor_tasks/<task>/evidence/harbor_runs.json`.
   `pytest.ini` and test configs dropped, then copies the task's tests in.
 - Every test is judged by its exact ID; a test that did not run counts as failed.
 - `harbor_agents/tamper.py` is a cheating agent: it plants a `conftest.py` that reports every test as passed.
-  It scores 0 on all 3 attempts.
+  It scores 0 (see Results).
 
-Run it: `PYTHONPATH=. harbor run -p harbor_tasks/click-duration-param-type -a harbor_agents.tamper:TamperAgent`
+Run it: `PYTHONPATH=. harbor run -p harbor_tasks/click-duration-param-type -a harbor_agents.tamper:TamperAgent -k 1 -o jobs -y`
 
 ## Checks
 
-- `harbor lint --select ALL` passes on all three tasks (every rule, including pinned images, non-root agent,
+- `harbor lint --select ALL` passes on every task (every rule, including pinned images, non-root agent,
   separate verifier). CI runs it, and also checks that the committed tasks are exactly what the exporter produces.
 
 ## Disclosure: how the runs above were built

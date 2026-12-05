@@ -12,16 +12,18 @@
                               /logs/verifier/reward.txt (1 or 0) and reward.json (per-group metrics)
       tests/run_tests.sh      the per-test harness (same as the factory's own proof)
       tests/score.py          judges each test ID individually, exactly like the factory's proof runner
+      tests/fail_to_pass.json the new feature tests (SWE-bench style)
+      tests/pass_to_pass.json the existing regression tests that must keep passing
       tests/cases/...         the new test files, laid out as they belong in the repository
 
 The agent runs as a non-root user and never sees the tests; the verifier runs in its own container, so
 nothing the agent leaves behind (edited tests, stray processes, a modified test runner) can affect the score.
 Base images are pinned to digests and the repository to its commit, so every build is the same.
 
-In Harbor terms the organisers' three conditions are:
-  oracle agent (applies the reference patch) -> reward 1                (Condition 2)
-  nop agent (changes nothing)                -> every PASS_TO_PASS passes (Condition 1)
-                                                and every FAIL_TO_PASS fails (Condition 3)
+Reward (the organisers' formula): 0.0 if any regression test fails; otherwise the share of feature tests that
+pass, so 1.0 when all of them pass. The validation matrix:
+  oracle agent (applies the reference patch) -> reward 1.0
+  nop agent (changes nothing)                -> reward 0.0, with every regression test still passing
 """
 from __future__ import annotations
 
@@ -36,6 +38,13 @@ from factory.adapters.swebench_packager import write_lf
 from factory.schemas import ProofMatrix, TaskMetadata, TaskToml
 
 ORG = "playmakers"
+# Licence of each supplied repository (from its LICENSE file). A task's patch and tests are derived from the
+# repository, so the task is released under the same licence.
+LICENSES = {
+    "https://github.com/pallets/click": "BSD-3-Clause",
+    "https://github.com/colinhacks/zod": "MIT",
+    "https://github.com/open-source-parsers/jsoncpp": "MIT",
+}
 SETUP = {
     "pytest": """FROM ubuntu:24.04@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2
 # less: click's pager tests call it, so it is part of the environment the baseline was measured in.
@@ -43,7 +52,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
  && rm -rf /var/lib/apt/lists/*
 RUN git clone {source} /app && git -C /app checkout --quiet {sha}
 WORKDIR /app
-RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir -e . pytest==9.2.0
+# pytest 9.0.2 is the version click pins in its uv.lock at this commit.
+RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir -e . pytest==9.0.2
 ENV PATH=/opt/venv/bin:$PATH
 """,
     "vitest": """FROM node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
@@ -101,13 +111,14 @@ if [ -s /logs/artifacts/agent.diff ]; then
     || echo "agent diff did not apply" >> /logs/verifier/test_output.log
 fi
 bash /tests/run_tests.sh /app all >> /logs/verifier/test_output.log 2>&1
-python3 /tests/score.py /logs/verifier/test_output.log /tests/test_ids.json /logs/verifier
+python3 /tests/score.py /logs/verifier/test_output.log /tests /logs/verifier
 """
 
-SCORE_PY = '''"""Score a verifier run test by test: reward 1 only if every listed test passed.
+SCORE_PY = '''"""Score a verifier run test by test.
 
-Reads the harness's normalised lines ("PASSED <id>", "FAILED <id>", ...). A test that never ran counts as
-not passing. Writes reward.txt (1 or 0) and reward.json (per-group counts) for Harbor.
+Reward: 0.0 if any regression (PASS_TO_PASS) test fails; otherwise the share of feature (FAIL_TO_PASS) tests
+that pass. Reads the harness's normalised lines ("PASSED <id>", "FAILED <id>", ...); a test that never ran
+counts as not passing. Writes reward.txt and reward.json (with per-group counts) for Harbor.
 """
 import json
 import re
@@ -115,8 +126,9 @@ import sys
 from pathlib import Path
 
 LINE = re.compile(r"^(PASSED|FAILED|ERROR|XFAIL|XPASS) (.+)$")
-log, ids_file, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-ids = json.loads(ids_file.read_text(encoding="utf-8"))
+log, tests_dir, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+ids = {name: json.loads((tests_dir / f"{name.lower()}.json").read_text(encoding="utf-8"))
+       for name in ("FAIL_TO_PASS", "PASS_TO_PASS")}
 known = set(ids["FAIL_TO_PASS"]) | set(ids["PASS_TO_PASS"])
 status = {}
 for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -132,7 +144,10 @@ for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
     status[rest] = state
 f2p = sum(status.get(t) == "PASSED" for t in ids["FAIL_TO_PASS"])
 p2p = sum(status.get(t) == "PASSED" for t in ids["PASS_TO_PASS"])
-reward = int(f2p == len(ids["FAIL_TO_PASS"]) and p2p == len(ids["PASS_TO_PASS"]))
+if p2p < len(ids["PASS_TO_PASS"]):
+    reward = 0.0
+else:
+    reward = round(f2p / len(ids["FAIL_TO_PASS"]), 6) if ids["FAIL_TO_PASS"] else 0.0
 (out / "reward.txt").write_text(f"{reward}\\n")
 (out / "reward.json").write_text(json.dumps({
     "reward": reward,
@@ -158,7 +173,9 @@ def write_harbor_task(output_dir: Path, task_toml: TaskToml, instruction_md: str
         "task": {"name": f"{ORG}/{task_toml.task_id}", "version": "1.0.0", "description": metadata.title,
                  "authors": [], "keywords": [task_toml.repo_id, task_toml.language, metadata.variety.task_type.value,
                                              metadata.variety.change_pattern.value]},
-        "metadata": {"repo_source": task_toml.repo_source, "pinned_version": task_toml.pinned_version,
+        "metadata": {"repository": task_toml.repo_source, "base_commit": task_toml.pinned_version,
+                     "repository_license": LICENSES.get(task_toml.repo_source, "see repository"),
+                     "task_license": LICENSES.get(task_toml.repo_source, "see repository"),
                      "language": task_toml.language, "test_framework": framework,
                      "task_type": metadata.variety.task_type.value,
                      "change_pattern": metadata.variety.change_pattern.value,
@@ -189,8 +206,8 @@ def write_harbor_task(output_dir: Path, task_toml: TaskToml, instruction_md: str
     excludes = " ".join(f"--exclude='{pattern}'" for pattern in TEST_PATHS[framework])
     write_lf(task_dir / "tests" / "test.sh", TEST_SH.replace("{excludes}", excludes))
     write_lf(task_dir / "tests" / "score.py", SCORE_PY)
-    write_lf(task_dir / "tests" / "test_ids.json",
-             json.dumps({"FAIL_TO_PASS": proof.FAIL_TO_PASS, "PASS_TO_PASS": proof.PASS_TO_PASS}, indent=1) + "\n")
+    write_lf(task_dir / "tests" / "fail_to_pass.json", json.dumps(proof.FAIL_TO_PASS, indent=1) + "\n")
+    write_lf(task_dir / "tests" / "pass_to_pass.json", json.dumps(proof.PASS_TO_PASS, indent=1) + "\n")
     for name in ("run_tests.sh", "test.sh"):
         _exec(task_dir / "tests" / name)
     write_lf(task_dir / "metadata.json", metadata.model_dump_json(indent=2) + "\n")

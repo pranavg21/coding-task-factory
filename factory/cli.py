@@ -19,7 +19,7 @@ def generate(
     n: int = typer.Option(15, "--n", min=1, max=50, help="Target number of accepted tasks"),
     seed: int = typer.Option(42, "--seed", help="Seed for variety-cell selection"),
     out: Path = typer.Option(Path("outputs"), "--out", help="Output directory"),
-    mode: str = typer.Option("record", "--mode", help="record (call Claude, save responses), replay, or live"),
+    mode: str = typer.Option("record", "--mode", help="record (call the model, save responses), replay, or live"),
     recordings: Path = typer.Option(Path("recordings"), "--recordings", help="Where responses are saved or read"),
     python: str = typer.Option("python", "--python", help="Python with the repository installed (click)"),
     provider: str = typer.Option("gemini", "--provider", help="gemini (Google AI Studio key) or anthropic"),

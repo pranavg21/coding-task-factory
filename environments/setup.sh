@@ -13,9 +13,9 @@ checkout() {  # url sha
 
 case "$NAME" in
   click)
-    checkout https://github.com/pallets/click 08b803cf32ceb2ae6a772c62d5da42757a897d44
+    checkout https://github.com/pallets/click c06d2d0a6aee6bcc50bd8257be2a4a592f4e75d0
     python3 -m venv "$DEST/.venv"
-    "$DEST/.venv/bin/pip" install --quiet -e "$DEST" pytest==9.2.0
+    "$DEST/.venv/bin/pip" install --quiet -e "$DEST" pytest==9.0.2
     echo "python for the factory: $DEST/.venv/bin/python"
     ;;
   zod)

@@ -1,0 +1,20 @@
+[
+ "tests/test_duration.py::test_invalid_durations_are_rejected[-5m]",
+ "tests/test_duration.py::test_invalid_durations_are_rejected[1.5h]",
+ "tests/test_duration.py::test_invalid_durations_are_rejected[1h 30m]",
+ "tests/test_duration.py::test_invalid_durations_are_rejected[1h1h]",
+ "tests/test_duration.py::test_invalid_durations_are_rejected[1x]",
+ "tests/test_duration.py::test_invalid_durations_are_rejected[30m1h]",
+ "tests/test_duration.py::test_invalid_durations_are_rejected[]",
+ "tests/test_duration.py::test_invalid_durations_are_rejected[abc]",
+ "tests/test_duration.py::test_metavar_and_name",
+ "tests/test_duration.py::test_minimum_and_maximum",
+ "tests/test_duration.py::test_timedelta_and_int_values_pass_through",
+ "tests/test_duration.py::test_valid_durations[15m-expected1]",
+ "tests/test_duration.py::test_valid_durations[1d2h3m4s-expected4]",
+ "tests/test_duration.py::test_valid_durations[1h30m-expected2]",
+ "tests/test_duration.py::test_valid_durations[2H-expected6]",
+ "tests/test_duration.py::test_valid_durations[2d-expected3]",
+ "tests/test_duration.py::test_valid_durations[45-expected5]",
+ "tests/test_duration.py::test_valid_durations[90s-expected0]"
+]

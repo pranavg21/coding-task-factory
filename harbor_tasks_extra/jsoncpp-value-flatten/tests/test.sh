@@ -8,4 +8,4 @@ if [ -s /logs/artifacts/agent.diff ]; then
     || echo "agent diff did not apply" >> /logs/verifier/test_output.log
 fi
 bash /tests/run_tests.sh /app all >> /logs/verifier/test_output.log 2>&1
-python3 /tests/score.py /logs/verifier/test_output.log /tests/test_ids.json /logs/verifier
+python3 /tests/score.py /logs/verifier/test_output.log /tests /logs/verifier

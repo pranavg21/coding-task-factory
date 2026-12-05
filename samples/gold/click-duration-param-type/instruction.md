@@ -12,7 +12,7 @@ Command-line tools often take time spans such as a timeout or a retry interval. 
 
 ## Interface Contract
 - **Module:** `src/click/types.py`; also exported from the package as `click.Duration`.
-- **Class:** `class Duration(ParamType[datetime.timedelta])`
+- **Class:** `class Duration(click.ParamType)`; `convert` returns a `datetime.timedelta`
 - **Constructor:** `Duration(min: timedelta | None = None, max: timedelta | None = None)`
 - **Method:** `convert(value, param, ctx) -> datetime.timedelta`, reporting errors through `self.fail(...)` like the other Click types.
 - **Attributes:** `name = "duration"`; `get_metavar(param, ctx)` returns `"DURATION"`.

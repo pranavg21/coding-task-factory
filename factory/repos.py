@@ -4,8 +4,8 @@ from __future__ import annotations
 
 REPOS = {
     "click": dict(repo_id="pallets-click", repo_source="https://github.com/pallets/click",
-                  pinned_version="08b803cf32ceb2ae6a772c62d5da42757a897d44", language="python", framework="pytest",
-                  docker_image="factory/pallets-click:08b803c",
+                  pinned_version="c06d2d0a6aee6bcc50bd8257be2a4a592f4e75d0", language="python", framework="pytest",
+                  docker_image="factory/pallets-click:8.3.3",
                   test_cmd=("python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rA")),
     "zod": dict(repo_id="colinhacks-zod", repo_source="https://github.com/colinhacks/zod",
                 pinned_version="d40c329910436e528d3c26cb1b9179e05abebf05", language="typescript", framework="vitest",

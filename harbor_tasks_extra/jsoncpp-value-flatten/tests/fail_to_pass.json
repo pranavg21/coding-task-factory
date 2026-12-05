@@ -1,0 +1,8 @@
+[
+ "feature::FlattenTest/arrayRootAndNestedArrays",
+ "feature::FlattenTest/customSeparator",
+ "feature::FlattenTest/emptyContainersAreLeaves",
+ "feature::FlattenTest/nestedObjectsAndArrays",
+ "feature::FlattenTest/originalIsUnchanged",
+ "feature::FlattenTest/scalarRootUsesEmptyKey"
+]

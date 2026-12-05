@@ -1,8 +1,8 @@
 diff --git a/src/click/__init__.py b/src/click/__init__.py
-index a34ab02..61f8c42 100644
+index fa485a0..d2c0ad9 100644
 --- a/src/click/__init__.py
 +++ b/src/click/__init__.py
-@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+@@ -53,6 +53,7 @@ from .termui import unstyle as unstyle
  from .types import BOOL as BOOL
  from .types import Choice as Choice
  from .types import DateTime as DateTime
@@ -11,20 +11,20 @@ index a34ab02..61f8c42 100644
  from .types import FLOAT as FLOAT
  from .types import FloatRange as FloatRange
 diff --git a/src/click/types.py b/src/click/types.py
-index 5d11e9f..97d29d2 100644
+index e71c1c2..be43851 100644
 --- a/src/click/types.py
 +++ b/src/click/types.py
-@@ -8,7 +8,9 @@ import stat
+@@ -6,7 +6,9 @@ import os
+ import stat
  import sys
  import typing as t
- import uuid
 +import re
  from datetime import datetime
 +from datetime import timedelta
  from gettext import gettext as _
  from gettext import ngettext
  
-@@ -572,6 +574,85 @@ class DateTime(ParamType[datetime]):
+@@ -469,6 +471,85 @@ class DateTime(ParamType):
          return "DateTime"
  
  
@@ -32,7 +32,7 @@ index 5d11e9f..97d29d2 100644
 +_DURATION_RE = re.compile(r"(\d+)([dhms])")
 +
 +
-+class Duration(ParamType[timedelta]):
++class Duration(ParamType):
 +    """The Duration type converts strings such as ``90s``, ``15m``,
 +    ``1h30m`` or ``2d`` into :class:`datetime.timedelta` objects.
 +
@@ -107,6 +107,6 @@ index 5d11e9f..97d29d2 100644
 +        return "Duration"
 +
 +
- class _NumberParamTypeBase(
-     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
- ):
+ class _NumberParamTypeBase(ParamType):
+     _number_class: t.ClassVar[type[t.Any]]
+ 

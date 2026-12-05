@@ -14,8 +14,10 @@ keywords = [
 ]
 
 [metadata]
-repo_source = "https://github.com/open-source-parsers/jsoncpp"
-pinned_version = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
+repository = "https://github.com/open-source-parsers/jsoncpp"
+base_commit = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
+repository_license = "MIT"
+task_license = "MIT"
 language = "cpp"
 test_framework = "jsontest"
 task_type = "new_feature"

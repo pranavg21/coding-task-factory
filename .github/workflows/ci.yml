@@ -39,5 +39,7 @@ jobs:
         run: |
           python scripts/export_harbor.py samples/gold/* --out /tmp/harbor_tasks
           diff -r --exclude=evidence /tmp/harbor_tasks harbor_tasks
+          python scripts/export_harbor.py samples/extra/* --out /tmp/harbor_tasks_extra
+          diff -r --exclude=evidence /tmp/harbor_tasks_extra harbor_tasks_extra
       - name: Harbor lint, every rule
-        run: /tmp/harbor/bin/harbor lint --select ALL harbor_tasks/*
+        run: /tmp/harbor/bin/harbor lint --select ALL harbor_tasks/* harbor_tasks_extra/*

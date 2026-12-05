@@ -1,7 +1,8 @@
-"""Score a verifier run test by test: reward 1 only if every listed test passed.
+"""Score a verifier run test by test.
 
-Reads the harness's normalised lines ("PASSED <id>", "FAILED <id>", ...). A test that never ran counts as
-not passing. Writes reward.txt (1 or 0) and reward.json (per-group counts) for Harbor.
+Reward: 0.0 if any regression (PASS_TO_PASS) test fails; otherwise the share of feature (FAIL_TO_PASS) tests
+that pass. Reads the harness's normalised lines ("PASSED <id>", "FAILED <id>", ...); a test that never ran
+counts as not passing. Writes reward.txt and reward.json (with per-group counts) for Harbor.
 """
 import json
 import re
@@ -9,8 +10,9 @@ import sys
 from pathlib import Path
 
 LINE = re.compile(r"^(PASSED|FAILED|ERROR|XFAIL|XPASS) (.+)$")
-log, ids_file, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-ids = json.loads(ids_file.read_text(encoding="utf-8"))
+log, tests_dir, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+ids = {name: json.loads((tests_dir / f"{name.lower()}.json").read_text(encoding="utf-8"))
+       for name in ("FAIL_TO_PASS", "PASS_TO_PASS")}
 known = set(ids["FAIL_TO_PASS"]) | set(ids["PASS_TO_PASS"])
 status = {}
 for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -26,7 +28,10 @@ for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
     status[rest] = state
 f2p = sum(status.get(t) == "PASSED" for t in ids["FAIL_TO_PASS"])
 p2p = sum(status.get(t) == "PASSED" for t in ids["PASS_TO_PASS"])
-reward = int(f2p == len(ids["FAIL_TO_PASS"]) and p2p == len(ids["PASS_TO_PASS"]))
+if p2p < len(ids["PASS_TO_PASS"]):
+    reward = 0.0
+else:
+    reward = round(f2p / len(ids["FAIL_TO_PASS"]), 6) if ids["FAIL_TO_PASS"] else 0.0
 (out / "reward.txt").write_text(f"{reward}\n")
 (out / "reward.json").write_text(json.dumps({
     "reward": reward,

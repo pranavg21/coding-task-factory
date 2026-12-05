@@ -32,14 +32,15 @@ def plan(llm: LLM, ws: Workspace, cells: list[VarietyCell], repo_label: str, avo
                        f"scope={c.scope.value}" for i, c in enumerate(cells))
     taken = "\n".join(f"- {t}" for t in avoid) or "(none yet)"
     system = ("You design realistic software-engineering tasks for evaluating AI coding systems. A task is one change "
-              "a maintainer of this repository could plausibly ask for: a new feature, a change to an existing "
-              "feature, or a fix for a real defect you can point to in the code. Each must be implementable in a few "
-              "hundred lines at most and checkable by automated tests. " + SAFETY)
+              "a maintainer of this repository could plausibly ask for: a new feature, or a change to how an "
+              "existing feature behaves. Never a bug fix: every task must add or change "
+              "behaviour, and the feature must not already exist in the repository or upstream. Each must be "
+              "implementable in a few hundred lines at most and checkable by automated tests without network "
+              "access. " + SAFETY)
     task = (f"Repository: {repo_label}. Explore it with the tools, then propose exactly one task for each of these "
             f"slots, in order:\n{wanted}\n\nThe tasks must differ in what they change and where, not just in names "
-            f"or text. Avoid anything equivalent to these existing tasks:\n{taken}\n\nFor a bug_fix slot, only propose "
-            "a defect you have confirmed by reading the code; if you cannot find one, propose a feature_change instead "
-            "and say so in the summary.")
+            f"or text: different behaviour, rules or interactions. Avoid anything equivalent to these existing "
+            f"tasks:\n{taken}")
     proposal = {"type": "object", "additionalProperties": False,
                 "required": ["title", "summary", "task_type", "change_pattern", "scope", "files"],
                 "properties": {"title": {"type": "string"}, "summary": {"type": "string"},

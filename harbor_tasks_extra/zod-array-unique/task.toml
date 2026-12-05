@@ -14,8 +14,10 @@ keywords = [
 ]
 
 [metadata]
-repo_source = "https://github.com/colinhacks/zod"
-pinned_version = "d40c329910436e528d3c26cb1b9179e05abebf05"
+repository = "https://github.com/colinhacks/zod"
+base_commit = "d40c329910436e528d3c26cb1b9179e05abebf05"
+repository_license = "MIT"
+task_license = "MIT"
 language = "typescript"
 test_framework = "vitest"
 task_type = "new_feature"

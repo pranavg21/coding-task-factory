@@ -9,9 +9,9 @@ from pydantic import BaseModel, Field
 
 
 class TaskType(str, Enum):
+    """Only feature work: the organisers rule bug-fix tasks out of scope."""
     NEW_FEATURE = "new_feature"
     FEATURE_CHANGE = "feature_change"
-    BUG_FIX = "bug_fix"
 
 
 class ChangePattern(str, Enum):
